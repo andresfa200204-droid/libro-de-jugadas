@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Plataforma gamificada de la temporada de fútbol de salón juvenil femenino: doce retos con pizarra táctica animada, preguntas e insignias, tablero de equipos, cuestionarios y libro de jugadas.">
+<title>Nuestro libro de jugadas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a sports team's season app for teenage players
+   IDEA the coach's tactical board and the team's printed season playbook
+   PICTURE a large futsal court where each play is animated, jerseys as tokens
+   COLOUR court blue ground band, orange home kit, yellow highlights, white lines
+   TYPE Barlow Condensed (jersey lettering) + Barlow
+   LAYOUT top: title + team scoreboard; then court beside the 12 challenge tiles; phone: title, court, tiles */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1530);--ink:light-dark(#0f1a33,#eef2ff);--soft:light-dark(#4a5675,#aab4d4);--line:light-dark(#d9e0ef,#253255);--panel:light-dark(#f3f6fc,#121d3d);--court:#1747a6;--court2:#123a8c;--home:#ff7a1a;--away:#0b1433;--gold:#ffd23f;--ok:light-dark(#0f7a3d,#4ade80);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:22px;font-weight:700}
+a{color:inherit}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--court);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end}
+.top p{margin:6px 0 0;color:#dbe6ff;max-width:60ch}
+.score{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 10px;font:600 14px Barlow;white-space:nowrap}
+.chip b{font:800 20px "Barlow Condensed";margin-left:6px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+nav.tabs a{background:#fff;color:var(--court2);text-decoration:none;font:700 15px Barlow;padding:8px 14px;border-radius:999px}
+nav.tabs a[aria-current=page]{background:var(--home);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.fig{position:relative;aspect-ratio:21/12;background:var(--court2);border-radius:14px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);position:relative}
+.tile .n{font:800 30px "Barlow Condensed";color:var(--home);line-height:1}
+.tile .t{font:600 15px/1.2 Barlow;display:block;margin-top:2px}
+.tile .w{font-size:13px;color:var(--soft)}
+.tile.done::after{content:"✓";position:absolute;top:8px;right:10px;color:var(--ok);font-weight:800}
+.tile:hover,.tile:focus-visible{border-color:var(--home);outline:none}
+.blk{font-size:13px;color:var(--soft);font-weight:600;margin:14px 0 6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.steps .panel h3{font-size:19px;color:var(--home)}
+.steps p,.panel p{margin:6px 0 0}
+.q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.q p{font-weight:600;margin:0 0 8px}
+.opts{display:grid;gap:6px}
+.opts button{font:500 16px Barlow;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opts button:hover{border-color:var(--home)}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fb{font-size:15px;margin-top:6px;min-height:1.4em}
+.badge{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 30%,var(--bg));border:1px solid var(--gold)}
+.badge svg{flex:none}
+.btn{display:inline-flex;align-items:center;gap:6px;font:700 15px Barlow;padding:10px 16px;border-radius:999px;border:0;background:var(--home);color:#fff;text-decoration:none;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.meta{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700}
+td.num{font:800 22px "Barlow Condensed";white-space:nowrap}
+.lvl{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.lvl i{display:block;height:100%;background:var(--home)}
+.pts{display:flex;gap:6px;flex-wrap:wrap}
+.pts button{font:600 14px Barlow;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:40px}
+.chap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+textarea,select{width:100%;font:16px Barlow;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:96px}
+.lik{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.lik .sc{display:flex;gap:4px}
+.lik .sc button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Barlow;cursor:pointer}
+.lik .sc button.on{background:var(--home);color:#fff;border-color:var(--home)}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.chap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top .wrap{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lik{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.anim-off{display:none}}
+</style>
+<style>img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Nuestro libro de jugadas</h1>
+      <p>Temporada de fútbol de salón, categoría juvenil femenina. Doce retos, uno por semana: estudia la jugada aquí, aplícala en la cancha y suma puntos para tu equipo.</p>
+    </div>
+    <div class="score" id="score" aria-label="Puntos por equipo"></div>
+  </div>
+  <div class="wrap">
+    <nav class="tabs" id="tabs">
+      <a href="#inicio">Retos</a><a href="#tablero">Tablero de la temporada</a><a href="#libro">Libro de jugadas</a><a href="#cuestionarios">Cuestionarios</a>
+    </nav>
+  </div>
+</header>
+
+<main class="band"><div class="wrap" id="view"></div></main>
+
+<footer class="band"><div class="wrap">Recurso educativo del proyecto de innovación «Nuestro libro de jugadas». Las jugadas, preguntas y nombres de equipos son material didáctico; el progreso de cada jugadora se guarda solo en su propio dispositivo y no se recogen datos personales.</div></footer>
+
+<script>
+{
+const TEAMS=[{id:"naranja",n:"Equipo Naranja",c:"#ff7a1a"},{id:"azul",n:"Equipo Azul",c:"#3b82f6"},{id:"amarillo",n:"Equipo Amarillo",c:"#eab308"}];
+const LEVELS=[[0,"Novatas"],[30,"Titulares"],[60,"Capitanas"],[90,"Leyendas"]];
+const BLOQ={1:"Inicio",2:"Salida de balón",3:"Salida de balón",4:"Salida de balón",5:"Defensa",6:"Defensa",7:"Defensa",8:"Transiciones",9:"Transiciones",10:"Transiciones",11:"Balón parado",12:"Cierre"};
+// tokens: t=A propia, P portera propia, D rival, B balón; p = 4 posiciones clave en una cancha de 400x200 (ataque hacia la derecha)
+const R=[
+{n:1,t:"El vestuario",s:"Presentación del reto y rondo de bienvenida",obj:"Conocer el reto de la temporada, formar los equipos y jugar un rondo de 4 contra 1 manteniendo la posesión.",ins:"Pase de temporada",
+antes:"Entra en el reto 1, mira la animación del rondo y lee el reto de la temporada: al final crearéis vuestro propio libro de jugadas para enseñarlo a las familias y a una categoría inferior.",
+cancha:"Rondo 4 contra 1, partido de diagnóstico y formación de los equipos Naranja, Azul y Amarillo. Cada equipo elige capitana y analista.",
+despues:"Completa el cuestionario de inicio de temporada (pestaña Cuestionarios) y escribe en el libro qué esperas aprender.",
+anim:[{t:"A",l:"2",p:[[170,60],[170,60],[170,60],[170,60]]},{t:"A",l:"3",p:[[230,60],[230,60],[230,60],[230,60]]},{t:"A",l:"4",p:[[230,140],[230,140],[230,140],[230,140]]},{t:"A",l:"5",p:[[170,140],[170,140],[170,140],[170,140]]},{t:"D",l:"",p:[[195,85],[215,80],[215,120],[185,120]]},{t:"B",p:[[176,66],[224,66],[224,134],[176,134]]}],
+qs:[["En un rondo 4 contra 1, ¿qué ayuda más a no perder el balón?",["Pasar siempre a la compañera más cercana","Ofrecer líneas de pase a ambos lados de quien tiene el balón","Conducir hasta superar a la defensora"],1,"Con dos líneas de pase abiertas, la defensora no puede tapar ambas a la vez."],
+["¿Qué es el producto final de la temporada?",["Un libro de jugadas audiovisual del equipo","Un examen escrito","Un torneo entre escuelas"],0,"Cada reto aporta una página al libro de jugadas del equipo."],
+["¿Cómo se ganan los puntos del tablero?",["Solo ganando partidos","Por preparación, mejora y cooperación","Por número de goles"],1,"Los puntos premian el esfuerzo y la mejora, no el marcador."]]},
+{n:2,t:"Rompe la presión",s:"Salida de balón ante presión alta",obj:"Superar la primera línea de presión con un pase al lado débil y una jugadora que baja a recibir.",ins:"Rompepresiones",
+antes:"Mira la animación: la rival presiona arriba, la portera abre a la banda contraria y la pívot baja para recibir de cara.",
+cancha:"Juego 4 contra 2 en medio campo: un punto cada vez que el equipo supera la línea de presión con un pase.",
+despues:"Revisa tu fragmento de vídeo con la retroalimentación del entrenador y elige con tu pareja la mejor salida para el libro.",
+anim:[{t:"P",l:"1",p:[[18,100],[18,100],[18,100],[18,100]]},{t:"A",l:"2",p:[[70,45],[70,40],[80,40],[95,45]]},{t:"A",l:"3",p:[[70,155],[75,165],[85,165],[100,160]]},{t:"A",l:"4",p:[[150,100],[130,120],[115,125],[120,120]]},{t:"A",l:"5",p:[[260,100],[230,100],[200,100],[190,100]]},{t:"D",l:"",p:[[95,70],[80,55],[78,50],[90,60]]},{t:"D",l:"",p:[[95,130],[95,130],[100,140],[105,140]]},{t:"B",p:[[26,100],[75,160],[118,122],[190,100]]}],
+qs:[["La rival presiona a tu cierre de la izquierda. ¿Hacia dónde sale el balón?",["Al mismo cierre, aunque esté marcado","Al lado débil, donde hay menos presión","Despeje largo sin mirar"],1,"Cambiar al lado débil obliga a la rival a correr y abre la línea de pase."],
+["¿Qué hace la pívot cuando su equipo sale presionado?",["Se queda fija arriba","Baja a recibir para dar una opción interior","Se abre a la banda"],1,"Al bajar, ofrece un pase interior y arrastra a su marca."],
+["Si nadie está libre, ¿qué opción es más segura?",["Volver a la portera y reiniciar","Arriesgar un pase por el centro","Conducir hacia la presión"],0,"Reiniciar con la portera conserva el balón y desordena la presión."]]},
+{n:3,t:"La portera juega",s:"Ataque con portera jugadora (4 + 1)",obj:"Usar a la portera como quinta jugadora para crear superioridad en la salida.",ins:"Portera total",
+antes:"Observa cómo la portera se adelanta, recibe y crea un 3 contra 2 en la base de la jugada.",
+cancha:"Partido condicionado con salida obligatoria desde la portera; vale doble el gol tras una salida limpia.",
+despues:"Selecciona con tu equipo la mejor secuencia de portera jugadora y descríbela en el capítulo «Salida de balón».",
+anim:[{t:"P",l:"1",p:[[18,100],[60,100],[80,100],[80,100]]},{t:"A",l:"2",p:[[90,45],[95,40],[110,40],[140,45]]},{t:"A",l:"3",p:[[90,155],[100,160],[115,160],[150,150]]},{t:"A",l:"4",p:[[170,100],[175,90],[190,85],[230,90]]},{t:"D",l:"",p:[[120,80],[105,70],[115,60],[130,60]]},{t:"D",l:"",p:[[120,120],[110,130],[120,140],[135,140]]},{t:"B",p:[[26,100],[68,100],[112,48],[228,90]]}],
+qs:[["¿Qué ventaja da la portera jugadora?",["Una jugadora más en ataque para crear superioridad","Más tiempo de descanso","Evitar los saques de banda"],0,"Con la portera, la base pasa a ser un 3 contra 2."],
+["¿Cuándo es arriesgado usarla?",["Cuando el equipo tiene el balón controlado","Cuando se pierde el balón lejos de la portería","Siempre es seguro"],1,"Una pérdida deja la portería vacía: hay que volver rápido."],
+["Después de pasar, la portera debe…",["Quedarse adelantada","Ofrecer apoyo por detrás del balón","Correr al ataque"],1,"Apoyar por detrás permite reiniciar si la jugada se cierra."]]},
+{n:4,t:"Líneas de pase",s:"Apoyos, amplitud y profundidad",obj:"Ocupar el campo a lo ancho y a lo largo para tener siempre una línea de pase libre.",ins:"Arquitecta",
+antes:"Mira cómo el rombo de cuatro jugadoras se mueve para que siempre haya un apoyo, una amplitud y una profundidad.",
+cancha:"Juego de posesión 4 contra 3 en zonas: punto por cada diez pases seguidos.",
+despues:"Dibuja en el libro el rombo de tu equipo y explica quién da cada opción.",
+anim:[{t:"A",l:"2",p:[[120,100],[130,100],[140,100],[150,100]]},{t:"A",l:"3",p:[[200,40],[210,35],[220,35],[230,40]]},{t:"A",l:"4",p:[[200,160],[210,165],[220,165],[230,160]]},{t:"A",l:"5",p:[[290,100],[300,95],[310,100],[320,100]]},{t:"D",l:"",p:[[170,80],[180,70],[190,80],[200,90]]},{t:"D",l:"",p:[[170,120],[185,130],[195,120],[205,110]]},{t:"D",l:"",p:[[250,100],[260,110],[265,100],[275,95]]},{t:"B",p:[[128,100],[208,42],[218,158],[318,100]]}],
+qs:[["¿Qué significa dar amplitud?",["Abrirse a la banda para estirar a la defensa","Juntarse cerca del balón","Quedarse detrás de la línea del balón"],0,"La amplitud separa a las defensoras y abre pasillos interiores."],
+["La compañera de profundidad está…",["Delante del balón, cerca de la portería rival","A la altura del balón","Al lado de la portera"],0,"La profundidad amenaza el espacio a la espalda de la defensa."],
+["Si una línea de pase se cierra, ¿qué haces?",["Me quedo quieta","Me muevo para abrir otra línea","Pido el balón gritando"],1,"Moverse sin balón es lo que mantiene la posesión."]]},
+{n:5,t:"Muro en zona",s:"Defensa zonal y coberturas",obj:"Defender por zonas: presionar a quien tiene el balón y cubrir a la compañera que salta.",ins:"Muro",
+antes:"Observa el bloque defensivo: cuando una salta a presionar, la compañera más cercana cubre su espalda.",
+cancha:"Juego 4 contra 3 en defensa: punto por cada recuperación sin que la rival tire a portería.",
+despues:"Analiza con tu pareja una recuperación grabada y explica la cobertura en el capítulo «Defensa».",
+anim:[{t:"P",l:"1",p:[[382,100],[382,100],[382,100],[382,100]]},{t:"A",l:"2",p:[[320,70],[300,55],[300,55],[310,65]]},{t:"A",l:"3",p:[[320,130],[320,110],[315,100],[320,110]]},{t:"A",l:"4",p:[[260,70],[260,75],[255,90],[260,80]]},{t:"A",l:"5",p:[[260,130],[265,125],[270,120],[265,125]]},{t:"D",l:"",p:[[220,40],[280,45],[285,45],[260,40]]},{t:"D",l:"",p:[[200,150],[220,150],[230,140],[220,145]]},{t:"B",p:[[226,44],[286,48],[290,50],[262,44]]}],
+qs:[["Tu compañera salta a presionar. ¿Qué haces?",["Salto yo también","Cubro su espalda","Me quedo en mi sitio sin mirar"],1,"La cobertura evita que un pase supere a las dos."],
+["En defensa zonal, la referencia principal es…",["Solo la jugadora rival","El balón, la zona y las compañeras","Solo la portería"],1,"Se defiende el espacio según dónde está el balón."],
+["¿Cuándo se presiona fuerte?",["Cuando la rival recibe de espaldas o con mal control","Siempre, sin orden","Nunca"],0,"Ese es el momento con más opciones de recuperar."]]},
+{n:6,t:"Presión tras pérdida",s:"Recuperar en los primeros segundos",obj:"Reaccionar al perder el balón presionando de inmediato a quien lo recibe.",ins:"Cinco segundos",
+antes:"Mira cómo tras la pérdida dos jugadoras cierran a la rival antes de que pueda levantar la cabeza.",
+cancha:"Partido con regla de cinco segundos: si se recupera en menos de cinco segundos tras la pérdida, el gol vale doble.",
+despues:"Cuenta en el libro una recuperación rápida de tu equipo y qué la hizo posible.",
+anim:[{t:"A",l:"2",p:[[230,80],[235,85],[255,90],[262,95]]},{t:"A",l:"3",p:[[240,140],[245,130],[262,115],[268,105]]},{t:"A",l:"4",p:[[300,60],[300,70],[290,80],[285,85]]},{t:"D",l:"",p:[[260,100],[262,100],[265,100],[268,100]]},{t:"D",l:"",p:[[180,60],[175,60],[175,62],[178,64]]},{t:"B",p:[[252,98],[262,100],[266,100],[264,104]]}],
+qs:[["Acabas de perder el balón. ¿Qué haces primero?",["Me lamento","Presiono a quien lo ha recibido","Vuelvo a mi portería"],1,"Los primeros segundos son los mejores para recuperar."],
+["La presión tras pérdida funciona mejor si…",["Va una sola jugadora","Se cierran las líneas de pase cercanas entre varias","Se presiona solo a la portera"],1,"Cerrar las opciones cercanas atrapa a la rival."],
+["Si no recuperas en unos segundos…",["Sigues presionando sola","Repliegas con el equipo","Te detienes"],1,"Pasado ese momento, toca reorganizar la defensa."]]},
+{n:7,t:"Hablamos en defensa",s:"Comunicación y basculaciones",obj:"Bascular en bloque hacia el lado del balón y comunicarse con palabras clave.",ins:"Voz de mando",
+antes:"Observa cómo el bloque se desplaza junto al balón. Aprende las palabras clave: «salto», «cubro», «cambio».",
+cancha:"Tareas con roles rotativos de capitana defensiva que da las órdenes con las palabras clave.",
+despues:"Escribe en el libro las palabras clave de tu equipo y cuándo se usan.",
+anim:[{t:"A",l:"2",p:[[300,60],[300,45],[300,140],[300,155]]},{t:"A",l:"3",p:[[300,140],[305,90],[305,110],[300,145]]},{t:"A",l:"4",p:[[250,80],[255,55],[255,140],[250,150]]},{t:"A",l:"5",p:[[250,120],[255,95],[255,105],[250,125]]},{t:"D",l:"",p:[[200,40],[215,35],[200,100],[215,165]]},{t:"B",p:[[206,42],[220,38],[206,100],[220,162]]}],
+qs:[["Cuando el balón va a una banda, el bloque…",["Se queda en el centro","Se desplaza en conjunto hacia ese lado","Se abre por todo el campo"],1,"Bascular juntas reduce el espacio cerca del balón."],
+["¿Para qué sirven las palabras clave?",["Para coordinar quién salta y quién cubre","Para animar a la grada","No sirven"],0,"Una orden corta evita dudas y errores."],
+["«Cambio» significa…",["Intercambiar la marca con una compañera","Pedir cambio al banquillo","Cambiar de campo"],0,"Así se evita que una rival quede libre en un cruce."]]},
+{n:8,t:"Contraataque 2 contra 1",s:"Transición defensa-ataque",obj:"Atacar rápido tras recuperar, fijando a la defensora y pasando en el momento justo.",ins:"Relámpago",
+antes:"Mira el 2 contra 1: la que conduce fija a la defensora y pasa cuando esta se compromete.",
+cancha:"Oleadas de 2 contra 1 y 3 contra 2; gol en menos de diez segundos tras recuperar vale doble.",
+despues:"Elige con tu pareja el mejor contraataque grabado para el capítulo «Transiciones».",
+anim:[{t:"A",l:"2",p:[[150,80],[230,85],[290,95],[310,95]]},{t:"A",l:"3",p:[[150,140],[220,145],[290,130],[340,115]]},{t:"D",l:"",p:[[300,110],[300,100],[295,100],[310,105]]},{t:"P",l:"",p:[[388,100],[388,100],[385,102],[382,105]],c:"#0b1433"},{t:"B",p:[[158,84],[238,88],[296,99],[396,100]]}],
+qs:[["En un 2 contra 1, ¿cuándo pasas?",["En cuanto recibes","Cuando la defensora se compromete contigo","Nunca, tiras siempre"],1,"Si la defensora te ataca, tu compañera queda libre."],
+["La compañera sin balón debe…",["Ir pegada a la conductora","Abrirse para dar una línea de pase clara","Esperar en su campo"],1,"La separación obliga a la defensora a elegir."],
+["Un contraataque necesita sobre todo…",["Velocidad y decisión","Muchos pases cortos","Esperar a todo el equipo"],0,"Si se pierde tiempo, la rival se reorganiza."]]},
+{n:9,t:"Repliegue",s:"Transición ataque-defensa",obj:"Volver rápido y ordenadas tras perder el balón para proteger el centro y la portería.",ins:"Guardiana",
+antes:"Observa el repliegue: la más cercana frena a la rival y las demás corren por dentro hacia su portería.",
+cancha:"Partidos con cambio de rol inmediato tras la pérdida; punto por evitar el tiro en el repliegue.",
+despues:"Describe en el libro quién frena y quién protege el centro en tu equipo.",
+anim:[{t:"A",l:"2",p:[[260,60],[200,70],[120,80],[90,85]]},{t:"A",l:"3",p:[[280,140],[210,130],[130,115],[95,110]]},{t:"A",l:"4",p:[[300,100],[230,100],[160,100],[130,100]]},{t:"D",l:"",p:[[230,100],[180,100],[150,95],[140,95]]},{t:"P",l:"1",p:[[18,100],[18,100],[22,100],[25,100]]},{t:"B",p:[[236,100],[186,100],[156,96],[146,96]]}],
+qs:[["Tras perder el balón lejos de tu portería…",["Corres por fuera hacia la banda","Vuelves por dentro, protegiendo el centro","Te quedas arriba"],1,"El camino corto a la portería es por el centro."],
+["La jugadora más cercana a la rival debe…",["Frenar su avance sin lanzarse","Hacer falta siempre","Ignorarla"],0,"Retrasar a la rival da tiempo al equipo."],
+["¿Qué evita un buen repliegue?",["Las superioridades rivales","Los saques de banda","Los cambios"],0,"Volver ordenadas iguala el número de defensoras."]]},
+{n:10,t:"Superioridad 3 contra 2",s:"Finalizar en superioridad",obj:"Aprovechar la superioridad numérica para llegar a un tiro claro.",ins:"Goleadora",
+antes:"Mira cómo tres atacantes ocupan carriles distintos y la del centro decide según la defensa.",
+cancha:"Oleadas de 3 contra 2 con distintos inicios; punto por cada tiro claro a portería.",
+despues:"Guarda en el libro tu mejor finalización y explica por qué fue una buena decisión.",
+anim:[{t:"A",l:"2",p:[[200,40],[260,45],[310,55],[330,70]]},{t:"A",l:"3",p:[[190,100],[250,100],[290,100],[300,100]]},{t:"A",l:"4",p:[[200,160],[260,155],[310,145],[335,130]]},{t:"D",l:"",p:[[320,85],[315,90],[305,95],[310,95]]},{t:"D",l:"",p:[[320,125],[315,120],[320,110],[325,115]]},{t:"B",p:[[196,100],[256,100],[318,58],[396,92]]}],
+qs:[["En un 3 contra 2, la jugadora del centro…",["Siempre tira","Decide según qué defensora se compromete","Siempre pasa a la izquierda"],1,"Leer a la defensa es la clave de la superioridad."],
+["Las atacantes de los lados deben…",["Mantener la anchura","Juntarse en el centro","Quedarse atrás"],0,"La anchura estira a las dos defensoras."],
+["El mejor tiro es…",["El más fuerte","El más claro, aunque sea más suave","El primero posible"],1,"Un tiro con ventaja vale más que uno forzado."]]},
+{n:11,t:"Jugada ensayada",s:"Balón parado: córner, banda y falta",obj:"Ejecutar las jugadas de balón parado que diseña el propio equipo, con un rol para cada jugadora.",ins:"Pizarra maestra",
+antes:"Mira la jugada de córner de ejemplo: una bloquea, otra arrastra y la tercera recibe sola en el segundo palo.",
+cancha:"Diseño y ensayo de jugadas por equipos; partido en el que cada jugada ensayada que acaba en tiro suma puntos.",
+despues:"Dibuja en el libro la jugada de tu equipo con el rol de cada jugadora.",
+anim:[{t:"A",l:"2",p:[[398,198],[398,198],[398,198],[398,198]]},{t:"A",l:"3",p:[[330,110],[345,95],[350,90],[350,90]]},{t:"A",l:"4",p:[[320,140],[330,150],[315,165],[300,170]]},{t:"A",l:"5",p:[[300,60],[320,65],[340,70],[350,72]]},{t:"D",l:"",p:[[350,120],[350,115],[352,112],[352,112]]},{t:"D",l:"",p:[[345,80],[343,88],[346,92],[348,95]]},{t:"B",p:[[394,194],[394,194],[352,74],[396,96]]}],
+qs:[["En una jugada ensayada, cada jugadora…",["Hace lo que quiere","Tiene un rol: bloquear, arrastrar o recibir","Va siempre al primer palo"],1,"Los roles claros hacen que la jugada funcione."],
+["¿Para qué sirve el arrastre?",["Para llevarse a una defensora y liberar un espacio","Para perder tiempo","Para descansar"],0,"Arrastrar crea el hueco para la que remata."],
+["Antes de sacar, el equipo…",["Se coloca y confirma la jugada con una señal","Saca rápido sin mirar","Espera al árbitro"],0,"Una señal acordada sincroniza a todas."]]},
+{n:12,t:"Presentamos el libro",s:"Cierre de temporada y evaluación final",obj:"Presentar el libro de jugadas a las familias y a una categoría inferior y valorar la temporada.",ins:"Autoras del libro",
+antes:"Repasa tu libro de jugadas y prepara, con tu equipo, cómo vais a presentar cada capítulo.",
+cancha:"Partido de cierre aplicando los cuatro capítulos y presentación del libro a las familias y a una categoría inferior.",
+despues:"Completa el cuestionario final y la autoevaluación del libro de jugadas.",
+anim:[{t:"P",l:"1",p:[[18,100],[60,100],[60,100],[30,100]]},{t:"A",l:"2",p:[[90,45],[150,45],[250,60],[330,70]]},{t:"A",l:"3",p:[[90,155],[150,155],[250,140],[335,130]]},{t:"A",l:"4",p:[[170,100],[200,100],[280,100],[300,100]]},{t:"D",l:"",p:[[230,100],[220,90],[300,95],[310,95]]},{t:"B",p:[[26,100],[152,50],[284,100],[396,95]]}],
+qs:[["¿Qué capítulo explica cómo superar la presión?",["Salida de balón","Defensa","Balón parado"],0,"Retos 2 a 4."],
+["¿Qué palabra clave usa el bloque para intercambiar marcas?",["Salto","Cambio","Cubro"],1,"Reto 7."],
+["¿Qué premia el tablero de la temporada?",["Preparación, mejora y cooperación","Solo los goles","Solo las victorias"],0,"Reto 1: los puntos premian el proceso."]]}
+];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let prog=load("ldj-prog",{});
+let pts=load("ldj-pts",{naranja:42,azul:35,amarillo:38});
+let libro=load("ldj-libro",{});
+let enc=load("ldj-enc",{});
+let timer=null;
+
+function court(){return `<rect x="-10" y="-10" width="420" height="220" fill="#123a8c"/><rect x="0" y="0" width="400" height="200" fill="#1747a6" stroke="#fff" stroke-width="2"/><line x1="200" y1="0" x2="200" y2="200" stroke="#fff" stroke-width="2"/><circle cx="200" cy="100" r="30" fill="none" stroke="#fff" stroke-width="2"/><circle cx="200" cy="100" r="2.5" fill="#fff"/><path d="M0 40 A60 60 0 0 1 60 100 A60 60 0 0 1 0 160" fill="#2a5bc4" stroke="#fff" stroke-width="2"/><path d="M400 40 A60 60 0 0 0 340 100 A60 60 0 0 0 400 160" fill="#2a5bc4" stroke="#fff" stroke-width="2"/><rect x="-8" y="85" width="8" height="30" fill="none" stroke="#fff" stroke-width="2"/><rect x="400" y="85" width="8" height="30" fill="none" stroke="#fff" stroke-width="2"/><circle cx="60" cy="100" r="2" fill="#fff"/><circle cx="340" cy="100" r="2" fill="#fff"/>`}
+function tokenSVG(k,i){
+  if(k.t==="B")return `<g id="tk${i}"><circle r="5.5" fill="#fff" stroke="#0b1433" stroke-width="1.5"/></g>`;
+  const fill=k.c||(k.t==="A"?"#ff7a1a":k.t==="P"?"#ffd23f":"#0b1433");
+  const txt=k.t==="D"||k.c?"#fff":"#0b1433";
+  return `<g id="tk${i}"><circle r="11" fill="${fill}" stroke="#fff" stroke-width="2"/><text text-anchor="middle" dy="4.5" font-family="Barlow Condensed" font-weight="800" font-size="13" fill="${txt}">${esc(k.l||"")}</text></g>`;
+}
+function board(r,big){
+  const paths=r.anim.filter(k=>k.t==="B").map(k=>`<polyline points="${k.p.map(q=>q.join(",")).join(" ")}" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>`).join("");
+  return `<div class="fig"><svg viewBox="-10 -10 420 220" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pizarra táctica animada del reto ${r.n}: ${esc(r.t)}">${court()}${paths}${r.anim.map(tokenSVG).join("")}<text x="6" y="194" font-family="Barlow" font-weight="600" font-size="11" fill="#dbe6ff">Reto ${r.n} · ${esc(r.t)}</text></svg></div>`;
+}
+function animate(r){
+  if(timer)cancelAnimationFrame(timer);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const T=7000,t0=performance.now();
+  const step=now=>{
+    const u=reduce?0.999:(Math.max(0,now-t0)%T)/T;const seg=Math.min(2.999,u*3*1.15);const i=Math.floor(seg),f=seg-i;const e=f<.5?2*f*f:1-((-2*f+2)**2)/2;
+    r.anim.forEach((k,j)=>{const g=document.getElementById("tk"+j);if(!g)return;const a=k.p[i],b=k.p[Math.min(i+1,3)];g.setAttribute("transform",`translate(${a[0]+(b[0]-a[0])*e},${a[1]+(b[1]-a[1])*e})`)});
+    if(!reduce)timer=requestAnimationFrame(step);
+  };
+  timer=requestAnimationFrame(step);
+}
+function badgeSVG(n,on){return `<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><path d="M27 3l20 9v14c0 13-9 21-20 25C16 47 7 39 7 26V12z" fill="${on?"#ffd23f":"#c7cfe0"}" stroke="#0b1433" stroke-width="2"/><text x="27" y="34" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="20" fill="#0b1433">${n}</text></svg>`}
+function lvl(p){let L=LEVELS[0];LEVELS.forEach(l=>{if(p>=l[0])L=l});return L[1]}
+function renderScore(){$("#score").innerHTML=TEAMS.map(t=>`<span class="chip">${esc(t.n.replace("Equipo ",""))}<b>${pts[t.id]}</b></span>`).join("")}
+
+function viewInicio(){
+  const r=R[1];
+  return `<div class="grid"><div>${board(r,true)}<p class="meta">Jugada destacada: reto ${r.n}, «${esc(r.t)}». Pulsa un reto para estudiarlo, responder sus preguntas y ganar su insignia.</p></div>
+  <div><h2>Los 12 retos</h2>${[["Inicio",[1]],["Salida de balón",[2,3,4]],["Defensa",[5,6,7]],["Transiciones",[8,9,10]],["Balón parado y cierre",[11,12]]].map(([b,ns])=>`<div class="blk">${b}</div><div class="tiles">${ns.map(n=>{const x=R[n-1];return `<a class="tile${prog[n]?" done":""}" href="#reto-${n}"><span class="n">${n}</span><span class="t">${esc(x.t)}</span><span class="w">Semana ${n+3}</span></a>`}).join("")}</div>`).join("")}</div></div>`;
+}
+function viewReto(n){
+  const r=R[n-1];const st=prog[n]||{};
+  return `<div class="row" style="margin-top:0"><a class="btn ghost" href="#inicio">← Volver a los retos</a><span class="meta">Bloque: ${esc(BLOQ[n])} · Semana ${n+3} de la temporada</span></div>
+  <h2 style="margin-top:12px">Reto ${n}. ${esc(r.t)}</h2><p class="meta" style="margin:4px 0 14px">${esc(r.s)}. ${esc(r.obj)}</p>
+  <div class="grid"><div>${board(r)}<div class="row"><button class="btn ghost" id="rep">Repetir animación</button></div></div>
+  <div class="panel"><h3>Preguntas del reto</h3><p class="meta" style="margin:2px 0 12px">Responde las tres preguntas. Necesitas acertar al menos dos para ganar la insignia.</p>
+  ${r.qs.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q[0])}</p><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}" class="${st["q"+i]!==undefined?(j===q[2]?"ok":(st["q"+i]===j?"no":"")):""}">${esc(o)}</button>`).join("")}</div><div class="fb" id="fb${i}">${st["q"+i]!==undefined?(st["q"+i]===q[2]?"Correcto. ":"No es esa. ")+esc(q[3]):""}</div></div>`).join("")}
+  <div class="badge" id="badge">${badgeSVG(n,!!prog[n])}<div><b>Insignia «${esc(r.ins)}»</b><div class="meta" id="bmsg">${prog[n]?"Conseguida. Suma 5 puntos para tu equipo en el tablero.":"Pendiente: acierta al menos dos preguntas."}</div></div></div></div></div>
+  <div class="steps"><div class="panel"><h3>Antes de la sesión</h3><p>${esc(r.antes)}</p></div><div class="panel"><h3>En la cancha</h3><p>${esc(r.cancha)}</p></div><div class="panel"><h3>Después de la sesión</h3><p>${esc(r.despues)}</p></div></div>
+  <div class="row">${n>1?`<a class="btn ghost" href="#reto-${n-1}">← Reto ${n-1}</a>`:""}${n<12?`<a class="btn" href="#reto-${n+1}">Reto ${n+1} →</a>`:`<a class="btn" href="#libro">Ir al libro de jugadas →</a>`}</div>`;
+}
+function viewTablero(){
+  const max=Math.max(100,...Object.values(pts));
+  return `<h2>Tablero de la temporada</h2><p class="meta" style="margin:4px 0 14px">Los puntos premian la preparación (retos completados), la mejora en cancha y la cooperación. Nunca el resultado del partido. Niveles: Novatas (0), Titulares (30), Capitanas (60) y Leyendas (90).</p>
+  <div class="scroll"><table><thead><tr><th>Equipo</th><th>Puntos</th><th>Nivel</th><th>Progreso</th><th>Sumar puntos (entrenador)</th></tr></thead><tbody>
+  ${TEAMS.map(t=>`<tr><td><b style="color:${t.c}">●</b> ${esc(t.n)}</td><td class="num">${pts[t.id]}</td><td>${lvl(pts[t.id])}</td><td style="min-width:140px"><div class="lvl"><i style="width:${Math.round(pts[t.id]/max*100)}%;background:${t.c}"></i></div></td><td><div class="pts">${[["+5 preparación",5],["+3 mejora",3],["+3 cooperación",3],["−1",-1]].map(([l,v])=>`<button data-team="${t.id}" data-v="${v}">${l}</button>`).join("")}</div></td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="row"><button class="btn ghost" id="reset">Reiniciar tablero</button><span class="meta">Puntos de ejemplo a mitad de temporada. El entrenador proyecta el tablero al final de cada sesión.</span></div>
+  <h3 style="margin-top:22px">Insignias de la temporada</h3><div class="row">${R.map(r=>`<a href="#reto-${r.n}" title="${esc(r.ins)}" style="text-decoration:none">${badgeSVG(r.n,!!prog[r.n])}</a>`).join("")}</div>`;
+}
+const CAPS=[["salida","Salida de balón","Retos 2 a 4"],["defensa","Defensa","Retos 5 a 7"],["transiciones","Transiciones","Retos 8 a 10"],["balon","Balón parado","Reto 11"]];
+function viewLibro(){
+  return `<h2>Libro de jugadas del equipo</h2><p class="meta" style="margin:4px 0 14px">Cada capítulo reúne las jugadas que el equipo ha estudiado y practicado. Escribid la explicación con vuestras palabras y pegad el enlace del vídeo de la jugada, grabado con consentimiento y compartido solo dentro del equipo.</p>
+  <label for="team" class="meta">Equipo</label><select id="team" style="max-width:280px;margin:4px 0 16px">${TEAMS.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join("")}</select>
+  <div class="chap">${CAPS.map(([id,t,s])=>`<div class="panel"><h3>${esc(t)}</h3><p class="meta">${esc(s)}</p><label class="meta" for="l-${id}">¿Cómo lo hacemos?</label><textarea id="l-${id}" data-k="${id}" placeholder="Explicad la jugada: quién inicia, quién apoya, cuándo se pasa…"></textarea><label class="meta" for="v-${id}">Enlace del vídeo de la jugada</label><textarea id="v-${id}" data-k="${id}-v" style="min-height:44px" placeholder="Enlace interno del equipo"></textarea></div>`).join("")}</div>
+  <p class="meta">Lo escrito se guarda en este dispositivo. En la semana 15 cada equipo copia su libro en la plantilla final para presentarlo.</p>`;
+}
+const ENC=[["mot1","Entreno porque me divierte"],["mot2","Entreno porque aprendo cosas nuevas del juego"],["mot3","Entreno porque me sentiría mal si lo dejara"],["mot4","Entreno porque otras personas esperan que lo haga"],["dig1","Sé grabar y recortar un vídeo con el móvil"],["dig2","Sé qué imágenes mías o de otras puedo compartir y cuáles no"],["sat1","Los retos de la plataforma me ayudan a entender las jugadas"]];
+function viewEnc(){
+  const m=load("ldj-encm","inicial");
+  return `<h2>Cuestionarios de la temporada</h2><p class="meta" style="margin:4px 0 14px">Se responden al inicio (semana 4), a mitad (semana 11) y al final (semana 15). 1 = nada de acuerdo, 5 = totalmente de acuerdo. No se piden nombres: el resultado se muestra al final para entregarlo al entrenador.</p>
+  <div class="row" style="margin:0 0 10px">${["inicial","intermedio","final"].map(x=>`<button class="btn ${x===m?"":"ghost"}" data-m="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join("")}</div>
+  <div class="panel">${ENC.map(([id,t])=>`<div class="lik"><span>${esc(t)}</span><div class="sc">${[1,2,3,4,5].map(v=>`<button data-e="${id}" data-v="${v}" class="${(enc[m]||{})[id]===v?"on":""}" aria-label="${v}">${v}</button>`).join("")}</div></div>`).join("")}
+  <p id="res" class="meta" style="margin-top:12px"></p></div>`;
+}
+function resumenEnc(){
+  const m=load("ldj-encm","inicial");const a=enc[m]||{};const k=ENC.filter(([id])=>a[id]).length;
+  const aut=((a.mot1||0)+(a.mot2||0))/2,ext=((a.mot3||0)+(a.mot4||0))/2;
+  const r=$("#res");if(r)r.textContent=k<ENC.length?`Respondidas ${k} de ${ENC.length}.`:`Cuestionario ${m} completo. Motivación autónoma ${aut.toFixed(1)} · motivación controlada ${ext.toFixed(1)} · competencia digital ${(((a.dig1||0)+(a.dig2||0))/2).toFixed(1)} · utilidad de la plataforma ${a.sat1}. Enseña esta línea al entrenador.`;
+}
+
+function route(){
+  const h=(location.hash||"#inicio").slice(1);let html,anim=null;
+  if(/^reto-(\d+)$/.test(h)){const n=+h.split("-")[1];if(n>=1&&n<=12){html=viewReto(n);anim=R[n-1]}}
+  if(!html){if(h==="tablero")html=viewTablero();else if(h==="libro")html=viewLibro();else if(h==="cuestionarios")html=viewEnc();else{html=viewInicio();anim=R[1]}}
+  $("#view").innerHTML=html;
+  const tab=["tablero","libro","cuestionarios"].includes(h)?h:"inicio";
+  document.querySelectorAll("#tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(anim)animate(anim);
+  renderScore();bind(h);
+}
+function bind(h){
+  const rep=$("#rep");if(rep){const n=+h.split("-")[1];rep.onclick=()=>animate(R[n-1])}
+  document.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{
+    const n=+h.split("-")[1],r=R[n-1],qi=+b.dataset.q,oi=+b.dataset.o;const st=prog["s"+n]||{};st["q"+qi]=oi;prog["s"+n]=st;
+    const box=b.parentNode;box.querySelectorAll("button").forEach((x,j)=>x.className=j===r.qs[qi][2]?"ok":(j===oi?"no":""));
+    $("#fb"+qi).textContent=(oi===r.qs[qi][2]?"Correcto. ":"No es esa. ")+r.qs[qi][3];
+    const ok=r.qs.filter((q,i)=>st["q"+i]===q[2]).length;
+    if(ok>=2&&!prog[n]){prog[n]=true;$("#badge").innerHTML=badgeSVG(n,true)+`<div><b>Insignia «${esc(r.ins)}»</b><div class="meta">¡Conseguida! Suma 5 puntos para tu equipo en el tablero.</div></div>`}
+    save("ldj-prog",prog);
+  });
+  // estado guardado de cada pregunta
+  if(h.startsWith("reto-")){const n=+h.split("-")[1],r=R[n-1],st=prog["s"+n]||{};r.qs.forEach((q,i)=>{if(st["q"+i]!==undefined){const bs=document.querySelectorAll(`.opts button[data-q="${i}"]`);bs.forEach((x,j)=>x.className=j===q[2]?"ok":(j===st["q"+i]?"no":""));$("#fb"+i).textContent=(st["q"+i]===q[2]?"Correcto. ":"No es esa. ")+q[3]}})}
+  document.querySelectorAll(".pts button").forEach(b=>b.onclick=()=>{pts[b.dataset.team]=Math.max(0,pts[b.dataset.team]+(+b.dataset.v));save("ldj-pts",pts);route()});
+  const rs=$("#reset");if(rs)rs.onclick=()=>{pts={naranja:0,azul:0,amarillo:0};save("ldj-pts",pts);route()};
+  const tm=$("#team");if(tm){const fill=()=>{const L=libro[tm.value]||{};document.querySelectorAll("textarea[data-k]").forEach(t=>t.value=L[t.dataset.k]||"")};tm.onchange=fill;fill();document.querySelectorAll("textarea[data-k]").forEach(t=>t.oninput=()=>{const L=libro[tm.value]||{};L[t.dataset.k]=t.value;libro[tm.value]=L;save("ldj-libro",libro)})}
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{save("ldj-encm",b.dataset.m);route()});
+  document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const m=load("ldj-encm","inicial");enc[m]=enc[m]||{};enc[m][b.dataset.e]=+b.dataset.v;save("ldj-enc",enc);b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));resumenEnc()});
+  resumenEnc();
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+route();
+}
+</script>
+
+</body>
+</html>
